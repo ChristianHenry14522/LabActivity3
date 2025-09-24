@@ -1,28 +1,29 @@
-package edu.temple.helloworld
-
-import androidx.appcompat.app.AppCompatActivity
-import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
-import android.widget.TextView
-
 class MainActivity : AppCompatActivity() {
-
-    // Declare view properties - the first one is done for you
     lateinit var displayTextView: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        // Initialize with views defined in Layout - the first one is done for you
         displayTextView = findViewById(R.id.displayTextView)
+        val nameField = findViewById<EditText>(R.id.nameEditText)
 
-        
         findViewById<Button>(R.id.clickMeButton).setOnClickListener {
-            displayTextView.text = "Hello, ${findViewById<EditText>(R.id.nameEditText).text}"
+            val name = nameField.text?.toString()?.trim().orEmpty()
+
+            if (name.isBlank()) {
+                // inline error; do not show greeting
+                (nameField.parent.parent as? com.google.android.material.textfield.TextInputLayout)
+                    ?.error = getString(R.string.error_enter_name)
+                nameField.error = getString(R.string.error_enter_name)
+                displayTextView.text = ""
+                return@setOnClickListener
+            } else {
+                (nameField.parent.parent as? com.google.android.material.textfield.TextInputLayout)?.error = null
+                nameField.error = null
+            }
+
+            displayTextView.text = getString(R.string.greeting_format, name)
         }
-
-
     }
 }
